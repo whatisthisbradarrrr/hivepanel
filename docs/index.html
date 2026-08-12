@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Hive — BedWars Squads Bot Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🐝</div>
+        <div>
+          <div class="brand-title">The Hive</div>
+          <div class="brand-sub">BedWars Squads · Bedrock</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">📊</span> Dashboard</button>
+        <button class="nav-item" data-view="bots"><span class="nav-icon">🤖</span> Bots</button>
+        <button class="nav-item" data-view="players"><span class="nav-icon">👥</span> Spieler</button>
+        <button class="nav-item" data-view="discord"><span class="nav-icon">💬</span> Discord</button>
+        <button class="nav-item" data-view="console"><span class="nav-icon">📜</span> Konsole</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="connection-badge" id="ws-status"><span class="dot"></span><span>Verbinde…</span></div>
+        <div class="backend-info" id="backend-url">Backend: —</div>
+        <div class="server-info">geo.hivebedrock.network<span class="muted">:19132</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <p class="page-sub" id="page-sub">BedWars Squads Bots · Minecraft Bedrock</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btn-refresh">↻ Aktualisieren</button>
+          <button class="btn btn-send" id="btn-send-all">🚀 Alle ingame senden</button>
+          <button class="btn btn-primary" id="btn-add-bot">+ Bot erstellen</button>
+        </div>
+      </header>
+
+      <!-- Dashboard -->
+      <section class="view active" id="view-dashboard">
+        <div class="info-banner" id="backend-banner">
+          <strong>Echte ingame Bots</strong> — Jeder Bot braucht einen <strong>Microsoft/Xbox-Account</strong>.
+          Beim ersten Senden erscheint ein Login-Code. Bots sind für alle Spieler auf The Hive sichtbar.
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Bots</div><div class="stat-value" id="stat-total">0</div></div>
+          <div class="stat-card accent"><div class="stat-label">Online</div><div class="stat-value" id="stat-online">0</div></div>
+          <div class="stat-card success"><div class="stat-label">Im Spiel</div><div class="stat-value" id="stat-ingame">0</div></div>
+          <div class="stat-card warning"><div class="stat-label">Queue / Lobby</div><div class="stat-value" id="stat-queuing">0</div></div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel">
+            <div class="panel-header"><h2>Aktive Bots</h2></div>
+            <div class="bot-list" id="dashboard-bot-list">
+              <div class="empty-state">Noch keine Bots — „Bot erstellen"</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h2>Workflow</h2></div>
+            <ol class="workflow-list">
+              <li>Bot erstellen (Xbox-Gamertag / Account-Name)</li>
+              <li><strong>„Ingame senden"</strong> → Bot joint The Hive (sichtbar!)</li>
+              <li>Auto-Queue BedWars Squads</li>
+              <li>Spieler im Match → Discord</li>
+            </ol>
+            <div class="discord-status" id="discord-status-badge">Discord: prüfe…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bots -->
+      <section class="view" id="view-bots">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Bot-Instanzen</h2>
+            <div class="panel-actions">
+              <button class="btn btn-send btn-sm" id="btn-send-all-table">🚀 Alle senden</button>
+              <button class="btn btn-danger btn-sm" id="btn-stop-all">■ Alle stoppen</button>
+            </div>
+          </div>
+          <div class="bots-table-wrap">
+            <table class="bots-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Status</th>
+                  <th>Spieler</th>
+                  <th>Uptime</th>
+                  <th>Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="bots-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Players -->
+      <section class="view" id="view-players">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Spieler im Match</h2>
+            <div class="panel-actions">
+              <select class="select select-sm" id="players-bot-select"><option value="">— Bot —</option></select>
+              <button class="btn btn-primary btn-sm" id="btn-discord-sync">→ Discord senden</button>
+            </div>
+          </div>
+          <p class="panel-desc">Alle Spieler, die der Bot im BedWars-Squads-Match sieht, werden hier aufgelistet und können an Discord gesendet werden.</p>
+          <div class="players-grid" id="players-grid">
+            <div class="empty-state">Bot auswählen oder Bot ins Spiel schicken</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Discord -->
+      <section class="view" id="view-discord">
+        <div class="panel">
+          <div class="panel-header"><h2>Discord Webhook</h2></div>
+          <p class="panel-desc">
+            Erstelle einen Webhook in deinem Discord-Server (Kanal → Einstellungen → Integrationen → Webhooks).
+            Spielerlisten aus BedWars Squads werden automatisch gepostet, wenn sich Spieler ändern.
+          </p>
+          <label class="field">
+            <span>Webhook-URL</span>
+            <input type="url" class="input" id="discord-webhook" placeholder="https://discord.com/api/webhooks/...">
+          </label>
+          <button class="btn btn-primary" id="btn-save-discord">Webhook speichern</button>
+          <div class="discord-preview" id="discord-preview">
+            <div class="embed-preview">
+              <div class="embed-title">🛏️ BedWars Squads — Spielerliste</div>
+              <div class="embed-field"><strong>Bot:</strong> HiveBot_01</div>
+              <div class="embed-field"><strong>Spieler (4):</strong> Steve, Alex, …</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Console -->
+      <section class="view" id="view-console">
+        <div class="panel console-panel">
+          <div class="panel-header">
+            <h2>Live-Konsole</h2>
+            <div class="panel-actions">
+              <select class="select select-sm" id="console-bot-filter"><option value="all">Alle</option></select>
+              <button class="btn btn-ghost btn-sm" id="btn-clear-console">Leeren</button>
+            </div>
+          </div>
+          <div class="console" id="console-output"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="modal-add-bot" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Neuen Hive-Bot erstellen</h3>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">Der Bot erscheint als echter Spieler auf The Hive. Beim ersten Mal: Xbox-Login am Backend (Code erscheint in der Konsole).</p>
+        <label class="field">
+          <span>Minecraft Username (Bedrock/Xbox)</span>
+          <input type="text" class="input" id="new-bot-username" placeholder="DeinBotName" maxlength="16">
+        </label>
+        <label class="field toggle-field">
+          <span>Auto-Queue BedWars Squads beim Start</span>
+          <input type="checkbox" id="new-bot-autoqueue" checked>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modal-cancel">Abbrechen</button>
+        <button class="btn btn-primary" id="modal-create">Erstellen &amp; bereit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Xbox Auth Modal -->
+  <div class="modal-overlay" id="modal-auth" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Xbox-Login erforderlich</h3>
+        <button class="modal-close" id="auth-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">Damit der Bot ingame sichtbar ist, musst du dich einmal mit dem Microsoft-Account des Bots anmelden:</p>
+        <div class="auth-box">
+          <div class="auth-code" id="auth-code">——</div>
+          <a class="auth-link" id="auth-link" href="#" target="_blank" rel="noopener">microsoft.com/link öffnen</a>
+        </div>
+        <p class="modal-hint">Der Login passiert am Backend-Server — nicht im Browser.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

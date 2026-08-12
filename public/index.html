@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Hive — Bot Control Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🐝</div>
+        <div>
+          <div class="brand-title">The Hive</div>
+          <div class="brand-sub">Bot Control Panel</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </button>
+        <button class="nav-item" data-view="bots">
+          <span class="nav-icon">🤖</span> Bots
+        </button>
+        <button class="nav-item" data-view="control">
+          <span class="nav-icon">🎮</span> Steuerung
+        </button>
+        <button class="nav-item" data-view="queue">
+          <span class="nav-icon">⏳</span> Queue
+        </button>
+        <button class="nav-item" data-view="console">
+          <span class="nav-icon">📜</span> Konsole
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span> Einstellungen
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="connection-badge" id="ws-status">
+          <span class="dot"></span>
+          <span>Verbinde...</span>
+        </div>
+        <div class="server-info">
+          <span id="server-host">geo.hivebedrock.network</span>
+          <span class="muted">:19132</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <p class="page-sub" id="page-sub">Übersicht aller Hive-Bots</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btn-refresh">↻ Aktualisieren</button>
+          <button class="btn btn-primary" id="btn-add-bot">+ Neuer Bot</button>
+        </div>
+      </header>
+
+      <!-- Dashboard -->
+      <section class="view active" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Bots gesamt</div>
+            <div class="stat-value" id="stat-total">0</div>
+          </div>
+          <div class="stat-card accent">
+            <div class="stat-label">Online</div>
+            <div class="stat-value" id="stat-online">0</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Im Spiel</div>
+            <div class="stat-value" id="stat-ingame">0</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">In Queue</div>
+            <div class="stat-value" id="stat-queuing">0</div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Aktive Bots</h2>
+              <button class="btn btn-sm btn-ghost" data-goto="bots">Alle anzeigen</button>
+            </div>
+            <div class="bot-list" id="dashboard-bot-list">
+              <div class="empty-state">Noch keine Bots — klicke „Neuer Bot“</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>Hive Spiele</h2></div>
+            <div class="game-grid" id="game-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bots -->
+      <section class="view" id="view-bots">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Bot-Instanzen</h2>
+            <div class="panel-actions">
+              <button class="btn btn-success btn-sm" id="btn-start-all">▶ Alle starten</button>
+              <button class="btn btn-danger btn-sm" id="btn-stop-all">■ Alle stoppen</button>
+            </div>
+          </div>
+          <div class="bots-table-wrap">
+            <table class="bots-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Status</th>
+                  <th>Spiel</th>
+                  <th>Uptime</th>
+                  <th>Position</th>
+                  <th>Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="bots-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Control -->
+      <section class="view" id="view-control">
+        <div class="control-layout">
+          <div class="panel">
+            <div class="panel-header"><h2>Bot auswählen</h2></div>
+            <select class="select" id="control-bot-select">
+              <option value="">— Bot wählen —</option>
+            </select>
+
+            <div class="control-status" id="control-status-card">
+              <div class="status-row">
+                <span>Status</span>
+                <span class="badge offline" id="ctrl-status">Offline</span>
+              </div>
+              <div class="status-row">
+                <span>Health</span>
+                <span id="ctrl-health">—</span>
+              </div>
+              <div class="status-row">
+                <span>Spieler nearby</span>
+                <span id="ctrl-players">—</span>
+              </div>
+              <div class="status-row">
+                <span>Position</span>
+                <span id="ctrl-pos">—</span>
+              </div>
+            </div>
+
+            <div class="control-buttons">
+              <button class="btn btn-success" id="ctrl-start">▶ Start</button>
+              <button class="btn btn-danger" id="ctrl-stop">■ Stop</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>Bewegung</h2></div>
+            <div class="dpad">
+              <button class="dpad-btn" data-move="forward">▲</button>
+              <div class="dpad-row">
+                <button class="dpad-btn" data-move="left">◀</button>
+                <button class="dpad-btn center" data-move="jump">⬆</button>
+                <button class="dpad-btn" data-move="right">▶</button>
+              </div>
+              <button class="dpad-btn" data-move="back">▼</button>
+            </div>
+          </div>
+
+          <div class="panel panel-wide">
+            <div class="panel-header"><h2>Chat & Befehle</h2></div>
+            <div class="chat-input-row">
+              <input type="text" class="input" id="chat-input" placeholder="/hub, /queue, Nachricht..." maxlength="256">
+              <button class="btn btn-primary" id="btn-send-chat">Senden</button>
+            </div>
+            <div class="quick-cmds">
+              <button class="chip" data-cmd="/hub">/hub</button>
+              <button class="chip" data-cmd="/spawn">/spawn</button>
+              <button class="chip" data-cmd="/friend">/friend</button>
+              <button class="chip" data-cmd="gg">gg</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Queue -->
+      <section class="view" id="view-queue">
+        <div class="panel">
+          <div class="panel-header"><h2>Queue beitreten</h2></div>
+          <select class="select" id="queue-bot-select">
+            <option value="">— Bot wählen —</option>
+          </select>
+          <div class="game-grid selectable" id="queue-game-grid"></div>
+        </div>
+      </section>
+
+      <!-- Console -->
+      <section class="view" id="view-console">
+        <div class="panel console-panel">
+          <div class="panel-header">
+            <h2>Live-Konsole</h2>
+            <div class="panel-actions">
+              <select class="select select-sm" id="console-bot-filter">
+                <option value="all">Alle Bots</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="btn-clear-console">Leeren</button>
+            </div>
+          </div>
+          <div class="console" id="console-output"></div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="view" id="view-settings">
+        <div class="panel">
+          <div class="panel-header"><h2>Panel-Einstellungen</h2></div>
+          <div class="settings-form">
+            <label class="field">
+              <span>Server Host</span>
+              <input type="text" class="input" id="setting-host" readonly value="geo.hivebedrock.network">
+            </label>
+            <label class="field">
+              <span>Port</span>
+              <input type="text" class="input" id="setting-port" readonly value="19132">
+            </label>
+            <label class="field toggle-field">
+              <span>Auto-Reconnect (neue Bots)</span>
+              <input type="checkbox" id="setting-auto-reconnect" checked>
+            </label>
+            <label class="field toggle-field">
+              <span>Auto-Queue beim Start</span>
+              <input type="checkbox" id="setting-auto-queue">
+            </label>
+            <label class="field">
+              <span>Standard-Spiel</span>
+              <select class="select" id="setting-default-game"></select>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Neuer Bot -->
+  <div class="modal-overlay" id="modal-add-bot" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Neuen Bot erstellen</h3>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Minecraft Username</span>
+          <input type="text" class="input" id="new-bot-username" placeholder="HiveBot_01" maxlength="16">
+        </label>
+        <label class="field toggle-field">
+          <span>Auto-Reconnect</span>
+          <input type="checkbox" id="new-bot-reconnect" checked>
+        </label>
+        <label class="field toggle-field">
+          <span>Auto-Queue beim Start</span>
+          <input type="checkbox" id="new-bot-autoqueue">
+        </label>
+        <label class="field">
+          <span>Ziel-Spiel</span>
+          <select class="select" id="new-bot-game"></select>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modal-cancel">Abbrechen</button>
+        <button class="btn btn-primary" id="modal-create">Erstellen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

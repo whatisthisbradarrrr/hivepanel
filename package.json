@@ -1,0 +1,11 @@
+{
+  "name": "hive-bot-panel",
+  "version": "2.0.0",
+  "private": true,
+  "description": "The Hive BedWars Squads Bot Panel — GitHub Pages + Backend",
+  "scripts": {
+    "backend": "cd backend && npm start",
+    "backend:install": "cd backend && npm install",
+    "backend:simulate": "cd backend && set SIMULATE_BOTS=true&& node server.js"
+  }
+}

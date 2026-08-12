@@ -1,0 +1,19 @@
+{
+  "name": "hive-bot-backend",
+  "version": "1.0.0",
+  "description": "The Hive Bedrock Bot Backend — BedWars Squads + Discord",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bedrock-protocol": "^3.49.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
