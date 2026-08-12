@@ -16,6 +16,8 @@ const manager = new BotManager(discord);
 const app = express();
 app.use(express.json());
 
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
 function parseOrigins() {
   const raw = process.env.ALLOWED_ORIGINS || '*';
   if (raw === '*') return '*';
